@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>凡人修仙錄 - 雷劫戰鬥特效版</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-box" class="game-container">
+        <div id="floating-layer"></div>
+
+        <!-- 新增：九天神雷渡劫特效層 -->
+        <div id="lightning-overlay" class="lightning-overlay">
+            <svg viewBox="0 0 200 300" width="100%" height="100%" preserveAspectRatio="none">
+                <polygon class="bolt-main" points="105,0 65,115 100,115 55,230 135,100 95,100 130,0" fill="#fff"/>
+                <polyline class="bolt-branch" points="85,115 40,160 65,165 30,210" fill="none" stroke="#a569bd" stroke-width="3"/>
+                <polyline class="bolt-branch" points="110,100 155,145 130,155 165,195" fill="none" stroke="#00cec9" stroke-width="3"/>
+            </svg>
+        </div>
+
+        <header>
+            <h1>凡人修仙錄 <span id="ascend-badge" class="ascend-badge" style="display:none;">飛升 <span id="ascend-count">0</span> 世</span></h1>
+            <div class="save-controls">
+                <button id="bgm-btn" class="small-btn">🔇 仙樂：關</button>
+                <button id="save-btn" class="small-btn">存檔</button>
+                <button id="reset-btn" class="small-btn danger">重修</button>
+            </div>
+        </header>
+
+        <!-- 人物立繪與道號資訊卡片 -->
+        <div class="character-card">
+            <div id="avatar-box" class="avatar-box"></div>
+            <div class="char-details">
+                <div class="char-header">
+                    <span class="dao-title">道號：<strong id="dao-name" class="highlight">韓立</strong></span>
+                    <div class="char-btns">
+                        <button id="toggle-gender-btn" class="mini-btn" title="切換陰陽法相">陰陽易容</button>
+                        <button id="rename-btn" class="mini-btn" title="修改道號">改名</button>
+                    </div>
+                </div>
+                <p class="char-meta">資質：<strong id="spirit-root" style="color:#f3c64f;">混沌天靈根</strong></p>
+                <p id="spirit-root-desc" class="desc" style="margin-bottom: 6px;">修煉 +50%，攻擊 +20%</p>
+                <div class="stat-row">
+                    <span>境界：<strong id="realm" class="highlight">凡人</strong></span>
+                    <span>宗門：<strong id="sect-name" class="sect-color">無門無派</strong></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 數值與進度條面板 -->
+        <div class="status-panel">
+            <div class="bar-group">
+                <div class="bar-label">
+                    <span>修為：<span id="qi">0</span> / <span id="max-qi">100</span></span>
+                    <span class="speed-tag">+<span id="speed">1</span> /秒</span>
+                </div>
+                <div class="progress-track">
+                    <div id="qi-bar" class="progress-fill qi-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <div class="bar-group">
+                <div class="bar-label">
+                    <span>氣血：<span id="hp">100</span> / <span id="max-hp">100</span></span>
+                    <span>攻擊：<strong id="atk">10</strong></span>
+                </div>
+                <div class="progress-track">
+                    <div id="hp-bar" class="progress-fill hp-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <div class="stat-row" style="margin-top: 8px;">
+                <span>靈石：<strong id="stones" class="stone-color">0</strong></span>
+                <span>貢獻：<strong id="contrib" class="contrib-color">0</strong></span>
+                <span>仙緣：<strong id="karma" class="karma-color">0</strong></span>
+            </div>
+        </div>
+
+        <!-- 分頁導覽列 -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-target="tab-cultivate">洞府</button>
+            <button class="tab-btn" data-target="tab-explore">歷練</button>
+            <button class="tab-btn" data-target="tab-sect">宗門</button>
+            <button class="tab-btn" data-target="tab-shop">坊市</button>
+            <button class="tab-btn karma-tab" data-target="tab-ascend">仙界天賦</button>
+        </nav>
+
+        <!-- 分頁 1：洞府修煉 -->
+        <div id="tab-cultivate" class="tab-content active">
+            <div class="info-box">
+                <p>突破成功率：<strong id="break-rate" class="highlight">90%</strong>（護心丹：<span id="pills">0</span> 顆）</p>
+                <p>本命法寶：<strong id="weapon-name" class="weapon-color">無</strong>（攻擊 +<span id="weapon-atk">0</span>）</p>
+                <p>出戰靈寵：<strong id="pet-name" style="color: #ff9ff3;">無</strong></p>
+            </div>
+            <div class="actions">
+                <button id="meditate-btn">運功打坐 (+<span id="meditate-gain">5</span> 修為)</button>
+                <button id="breakthrough-btn" disabled>嘗試突破</button>
+            </div>
+            <div class="actions">
+                <button id="heal-btn">靈石療傷 (5 靈石恢復 50% 血)</button>
+                <button id="ascend-btn" class="ascend-btn" style="display: none;">⚡ 渡劫飛升 (+<span id="ascend-gain">1</span> 仙緣)</button>
+            </div>
+        </div>
+
+        <!-- 分頁 2：歷練奇遇 (含即時戰鬥舞台) -->
+        <div id="tab-explore" class="tab-content">
+            <!-- 新增：回合制戰鬥對決面板 -->
+            <div id="combat-arena" class="combat-arena" style="display: none;">
+                <div id="combat-status" class="combat-status">遭遇妖獸！</div>
+                <div class="combat-stage">
+                    <div class="fighter">
+                        <div id="combat-p-icon" class="fighter-icon">🧘‍♂️</div>
+                        <div class="fighter-name">本尊</div>
+                        <div class="mini-hp-track"><div id="combat-p-hp" class="mini-hp-fill p-hp" style="width:100%"></div></div>
+                        <div id="combat-p-text" class="mini-hp-text">100/100</div>
+                    </div>
+                    <div class="vs-badge">VS</div>
+                    <div class="fighter">
+                        <div id="combat-m-icon" class="fighter-icon">🐺</div>
+                        <div id="combat-m-name" class="fighter-name">疾風狼</div>
+                        <div class="mini-hp-track"><div id="combat-m-hp" class="mini-hp-fill m-hp" style="width:100%"></div></div>
+                        <div id="combat-m-text" class="mini-hp-text">45/45</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <strong>迷霧森林 (低階)</strong>
+                    <p class="desc">適合凡人至煉氣期，消耗 15 氣血，有機率觸發奇遇</p>
+                </div>
+                <button class="explore-btn" data-tier="0">前往歷練</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>黑風山脈 (中階)</strong>
+                    <p class="desc">適合築基至金丹期，消耗 150 氣血，產出大量靈石</p>
+                </div>
+                <button class="explore-btn" data-tier="1">前往歷練</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>上古遺跡 (高階)</strong>
+                    <p class="desc">適合元嬰期以上，消耗 1500 氣血，兇險異常</p>
+                </div>
+                <button class="explore-btn" data-tier="2">前往歷練</button>
+            </div>
+        </div>
+
+        <!-- 分頁 3：宗門功法 -->
+        <div id="tab-sect" class="tab-content">
+            <div id="sect-join-panel">
+                <p class="desc" style="margin-bottom: 10px;">拜入宗門後將換上對應道袍，並獲得被動加成：</p>
+                <div class="shop-item">
+                    <div>
+                        <strong>青雲劍宗</strong>
+                        <p class="desc">劍修聖地，被動提升 25% 總攻擊力</p>
+                    </div>
+                    <button class="join-sect-btn" data-sect="劍修">拜入宗門</button>
+                </div>
+                <div class="shop-item">
+                    <div>
+                        <strong>丹鼎閣</strong>
+                        <p class="desc">煉丹世家，被動提升 25% 靈氣吸收速度</p>
+                    </div>
+                    <button class="join-sect-btn" data-sect="丹修">拜入宗門</button>
+                </div>
+                <div class="shop-item">
+                    <div>
+                        <strong>金剛寺</strong>
+                        <p class="desc">體修大派，被動提升 30% 氣血上限</p>
+                    </div>
+                    <button class="join-sect-btn" data-sect="體修">拜入宗門</button>
+                </div>
+            </div>
+
+            <div id="sect-member-panel" style="display: none;">
+                <div class="actions">
+                    <button id="sect-task-btn">完成宗門任務 (+10 貢獻，消耗 10 氣血)</button>
+                </div>
+                <div class="shop-item">
+                    <div>
+                        <strong>鎮派心法 (Lv.<span id="skill-lv">0</span>)</strong>
+                        <p class="desc">每級永久提升 20% 修煉速度與 10% 攻擊</p>
+                    </div>
+                    <button id="upgrade-skill-btn">參悟 (<span id="skill-cost">30</span> 貢獻)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分頁 4：煉器坊市 -->
+        <div id="tab-shop" class="tab-content">
+            <div class="shop-item">
+                <div>
+                    <strong>護心丹</strong>
+                    <p class="desc">突破時自動消耗，額外提升 20% 突破率</p>
+                </div>
+                <button id="buy-pill-btn">購買 (30 靈石)</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>聚靈陣圖 (Lv.<span id="array-lv">0</span>)</strong>
+                    <p class="desc">每級永久提升 50% 基礎修煉速度</p>
+                </div>
+                <button id="buy-array-btn">升級 (<span id="array-cost">50</span> 靈石)</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>本命法寶鍛造 (階級: <span id="weapon-tier">0</span>)</strong>
+                    <p class="desc">鍛造後飛劍將懸浮於人物身側，大幅提升攻擊</p>
+                </div>
+                <button id="forge-weapon-btn">鍛造 (<span id="weapon-cost">100</span> 靈石)</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>上古靈獸蛋</strong>
+                    <p class="desc">隨機孵化並契約一隻上古靈寵（替換現有靈寵）</p>
+                </div>
+                <button id="summon-pet-btn">孵化 (150 靈石)</button>
+            </div>
+        </div>
+
+        <!-- 分頁 5：仙界天賦樹 -->
+        <div id="tab-ascend" class="tab-content">
+            <div class="info-box" style="border-left-color: #00cec9;">
+                <p>當前可用仙緣點數：<strong id="karma-display" class="karma-color">0</strong>（天賦效果跨世永久保留）</p>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>鴻蒙道體 (Lv.<span id="t-speed-lv">0</span>)</strong>
+                    <p class="desc">每級永久提升 100% 全局修煉速度</p>
+                </div>
+                <button class="talent-btn" data-talent="speed">參悟 (<span id="t-speed-cost">1</span> 仙緣)</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>殺伐劍意 (Lv.<span id="t-atk-lv">0</span>)</strong>
+                    <p class="desc">每級永久提升 50% 全局攻擊與氣血</p>
+                </div>
+                <button class="talent-btn" data-talent="combat">參悟 (<span id="t-atk-cost">1</span> 仙緣)</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>天道眷顧 (Lv.<span id="t-rate-lv">0</span>/10)</strong>
+                    <p class="desc">每級永久增加 3% 基礎突破成功率</p>
+                </div>
+                <button class="talent-btn" data-talent="rate">參悟 (<span id="t-rate-cost">1</span> 仙緣)</button>
+            </div>
+            <div class="shop-item">
+                <div>
+                    <strong>仙家底蘊 (Lv.<span id="t-stone-lv">0</span>)</strong>
+                    <p class="desc">轉世開局自帶 100×等級 靈石，且歷練靈石 +50%/級</p>
+                </div>
+                <button class="talent-btn" data-talent="wealth">參悟 (<span id="t-stone-cost">1</span> 仙緣)</button>
+            </div>
+        </div>
+
+        <!-- 修仙日誌 -->
+        <div class="log-panel">
+            <ul id="log-list"></ul>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

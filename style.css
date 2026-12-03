@@ -1,0 +1,612 @@
+body {
+    background-color: #121214;
+    color: #e0dcd3;
+    font-family: "Microsoft JhengHei", sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 25px 10px;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+.game-container {
+    position: relative;
+    width: 490px;
+    background-color: #1e1e22;
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid #3a3a42;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+    transition: box-shadow 0.3s, border-color 0.3s;
+}
+
+#floating-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 99;
+}
+
+.float-text {
+    position: absolute;
+    font-weight: bold;
+    font-size: 16px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    animation: floatUp 1.2s ease-out forwards;
+    white-space: nowrap;
+}
+
+@keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+    20% { transform: translate(-50%, -12px) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -55px) scale(1); }
+}
+
+@keyframes shakeBox {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); border-color: #e74c3c; }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+}
+.shake-effect { animation: shakeBox 0.4s ease-in-out; }
+
+@keyframes breakthroughGlow {
+    0% { box-shadow: 0 0 10px #f3c64f; border-color: #f3c64f; }
+    50% { box-shadow: 0 0 45px #f3c64f, inset 0 0 20px rgba(243, 198, 79, 0.3); border-color: #fff; }
+    100% { box-shadow: 0 8px 30px rgba(0,0,0,0.7); border-color: #3a3a42; }
+}
+.breakthrough-effect { animation: breakthroughGlow 1.2s ease-out; }
+
+@keyframes pulseReady {
+    0%, 100% { box-shadow: 0 0 5px rgba(243, 198, 79, 0.4); }
+    50% { box-shadow: 0 0 18px rgba(243, 198, 79, 0.95); background-color: #4a4020; border-color: #f3c64f; }
+}
+#breakthrough-btn:not(:disabled) {
+    animation: pulseReady 1.5s infinite;
+    color: #f3c64f;
+    font-weight: bold;
+}
+
+/* 渡劫飛升按鈕專屬雷光特效 */
+@keyframes ascendPulse {
+    0%, 100% { box-shadow: 0 0 8px #00cec9; border-color: #00cec9; background-color: #13383a; }
+    50% { box-shadow: 0 0 25px #81ecec, 0 0 10px #fff; border-color: #fff; background-color: #1e5659; }
+}
+.ascend-btn {
+    animation: ascendPulse 1.2s infinite;
+    color: #81ecec !important;
+    font-weight: bold;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+h1 {
+    color: #d4af37;
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ascend-badge {
+    font-size: 12px;
+    background: linear-gradient(90deg, #00cec9, #0984e3);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    letter-spacing: 0;
+}
+
+.highlight { color: #f3c64f; }
+.stone-color { color: #5bc0de; }
+.contrib-color { color: #e67e22; }
+.sect-color { color: #a569bd; }
+.weapon-color { color: #ec7063; }
+.karma-color { color: #00cec9; }
+.speed-tag { color: #7bed9f; font-size: 13px; }
+
+.status-panel {
+    background: #161619;
+    padding: 14px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border: 1px solid #2c2c32;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.stat-row:last-child { margin-bottom: 0; }
+
+.bar-group { margin-bottom: 10px; }
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: #26262c;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #33333b;
+}
+.progress-fill {
+    height: 100%;
+    transition: width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.qi-fill { background: linear-gradient(90deg, #2980b9, #6dd5fa, #f3c64f); }
+.hp-fill { background: linear-gradient(90deg, #922b21, #e74c3c); }
+
+.meditation-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0 12px 0;
+}
+
+@keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes spinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+.spirit-circle {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px dashed #d4af37;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.25);
+    animation: spinSlow 12s linear infinite;
+}
+
+.spirit-circle.boost {
+    box-shadow: 0 0 28px rgba(109, 213, 250, 0.8);
+    border-color: #6dd5fa;
+}
+
+.inner-ring {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(109, 213, 250, 0.6);
+    animation: spinReverse 6s linear infinite;
+}
+
+.core-text {
+    color: #f3c64f;
+    font-weight: bold;
+    font-size: 17px;
+    animation: spinReverse 12s linear infinite;
+}
+
+/* 分頁導覽 */
+.tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 7px 2px;
+    font-size: 13px;
+    background: #26262b;
+    border: 1px solid #3a3a42;
+    color: #aaa;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.tab-btn.karma-tab { border-color: #1e4d4f; color: #81ecec; }
+.tab-btn.active {
+    background: #d4af37;
+    color: #121214;
+    font-weight: bold;
+    border-color: #d4af37;
+}
+.tab-btn.karma-tab.active {
+    background: #00cec9;
+    color: #121214;
+    border-color: #00cec9;
+}
+
+.tab-content {
+    display: none;
+    min-height: 220px;
+    margin-bottom: 15px;
+}
+.tab-content.active { display: block; }
+
+.info-box {
+    background: #161619;
+    padding: 10px 14px;
+    border-radius: 5px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    border-left: 3px solid #d4af37;
+}
+.info-box p { margin: 2px 0; }
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    flex: 1;
+    padding: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    background-color: #2e2e36;
+    color: #fff;
+    border: 1px solid #484854;
+    border-radius: 5px;
+    transition: all 0.15s;
+}
+
+button:hover:not(:disabled) {
+    background-color: #d4af37;
+    color: #121214;
+    font-weight: bold;
+}
+
+button:active:not(:disabled) { transform: scale(0.96); }
+button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.small-btn { padding: 4px 10px; font-size: 12px; }
+.small-btn.danger:hover { background-color: #c0392b; color: #fff; }
+
+.shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #161619;
+    padding: 9px 12px;
+    border-radius: 5px;
+    margin-bottom: 7px;
+    border: 1px solid #28282e;
+}
+
+.shop-item button { flex: 0 0 115px; font-size: 12px; padding: 8px; }
+
+.desc {
+    margin: 3px 0 0 0;
+    font-size: 12px;
+    color: #888892;
+}
+
+.log-panel {
+    background: #101012;
+    padding: 12px;
+    border-radius: 6px;
+    height: 135px;
+    overflow-y: auto;
+    font-size: 13px;
+    border: 1px solid #2a2a30;
+}
+
+#log-list { list-style: none; padding: 0; margin: 0; }
+#log-list li {
+    margin-bottom: 5px;
+    border-bottom: 1px dashed #222226;
+    padding-bottom: 4px;
+    line-height: 1.4;
+    animation: fadeInLog 0.3s ease-out;
+}
+
+@keyframes fadeInLog {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}/* 人物立繪卡片樣式 */
+.character-card {
+    display: flex;
+    gap: 14px;
+    background: linear-gradient(135deg, #18181d 0%, #222228 100%);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #35353f;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+/* 人物立繪卡片與多層次動態樣式 */
+.character-card {
+    display: flex;
+    gap: 14px;
+    background: linear-gradient(135deg, #18181d 0%, #222228 100%);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #35353f;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.avatar-box {
+    flex: 0 0 110px;
+    height: 128px;
+    background: radial-gradient(circle at center, #1d1d24 0%, #101014 100%);
+    border-radius: 6px;
+    border: 1px solid #2e2e36;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* 打坐爆氣時人物發光放大 */
+.char-svg.char-burst {
+    filter: drop-shadow(0 0 8px rgba(109, 213, 250, 0.85));
+    transform: scale(1.04);
+    transition: transform 0.15s;
+}
+
+/* 1. 身體呼吸起伏 */
+@keyframes bodyBreathe {
+    0%, 100% { transform: translateY(0px) scaleY(1); }
+    50% { transform: translateY(-1.5px) scaleY(1.015); }
+}
+.svg-body-breathe {
+    transform-origin: 60px 135px;
+    animation: bodyBreathe 3s ease-in-out infinite;
+}
+
+/* 2. 頭部微幅點頭律動 */
+@keyframes headNod {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2px); }
+}
+.svg-head-nod {
+    animation: headNod 3s ease-in-out infinite;
+}
+
+/* 3. 自然定時眨眼 (每 4 秒眨一次) */
+@keyframes eyeBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+}
+.svg-eyes-blink {
+    transform-origin: 60px 52px;
+    animation: eyeBlink 4s infinite;
+}
+
+/* 4. 背後仙輪正反旋轉 */
+@keyframes haloSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes haloReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+.svg-halo-spin {
+    transform-origin: 60px 52px;
+    animation: haloSpin 14s linear infinite;
+}
+.svg-halo-reverse {
+    transform-origin: 60px 52px;
+    animation: haloReverse 20s linear infinite;
+}
+
+/* 5. 長髮與衣袖微風擺動 */
+@keyframes hairSway {
+    0%, 100% { transform: skewX(0deg); }
+    50% { transform: skewX(2.5deg); }
+}
+.svg-hair-sway {
+    transform-origin: 60px 45px;
+    animation: hairSway 4.5s ease-in-out infinite;
+}
+
+/* 6. 本命飛劍御劍懸浮 */
+@keyframes swordHover {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+.svg-sword-float {
+    animation: swordHover 2.2s ease-in-out infinite;
+}
+
+/* 7. 周身上升靈氣光點 */
+@keyframes riseParticle {
+    0% { transform: translateY(0px); opacity: 0; }
+    30% { opacity: 0.9; }
+    100% { transform: translateY(-85px); opacity: 0; }
+}
+.qi-particle { animation: riseParticle 3s ease-in infinite; }
+.p1 { animation-delay: 0s; }
+.p2 { animation-delay: 0.8s; }
+.p3 { animation-delay: 1.6s; }
+.p4 { animation-delay: 2.3s; }
+
+/* 8. 背景靈氣脈衝 */
+@keyframes auraPulse {
+    0%, 100% { opacity: 0.6; transform: scale(0.95); }
+    50% { opacity: 1; transform: scale(1.05); }
+}
+.svg-aura {
+    transform-origin: 60px 68px;
+    animation: auraPulse 3.5s ease-in-out infinite;
+}
+
+.char-details { flex: 1; }
+.char-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.dao-title { font-size: 15px; }
+.char-btns { display: flex; gap: 4px; }
+.mini-btn {
+    padding: 3px 7px;
+    font-size: 11px;
+    background: #2b2b33;
+    border: 1px solid #444;
+    border-radius: 3px;
+}
+.char-meta { margin: 4px 0 2px 0; font-size: 13px; }
+@keyframes floatAvatar {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+}
+
+.char-details {
+    flex: 1;
+}
+
+.char-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.dao-title {
+    font-size: 15px;
+}
+
+.char-btns {
+    display: flex;
+    gap: 4px;
+}
+
+.mini-btn {
+    padding: 3px 7px;
+    font-size: 11px;
+    background: #2b2b33;
+    border: 1px solid #444;
+    border-radius: 3px;
+}
+
+.char-meta {
+    margin: 4px 0 2px 0;
+    font-size: 13px;
+}/* 仙樂開啟狀態樣式 */
+#bgm-btn.playing {
+    border-color: #d4af37;
+    color: #f3c64f;
+    background-color: #2e2a1e;
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+}/* --- 九天神雷渡劫特效 --- */
+.lightning-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(155, 89, 182, 0.25);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 90;
+    border-radius: 10px;
+}
+
+.lightning-overlay.active {
+    animation: thunderFlash 0.65s ease-out forwards;
+}
+
+.lightning-overlay.ascend-thunder {
+    background: rgba(0, 206, 201, 0.35);
+}
+
+@keyframes thunderFlash {
+    0% { opacity: 0; }
+    15% { opacity: 1; background: rgba(255, 255, 255, 0.85); }
+    30% { opacity: 0.3; }
+    45% { opacity: 1; background: rgba(165, 105, 189, 0.6); }
+    100% { opacity: 0; }
+}
+
+.bolt-main {
+    filter: drop-shadow(0 0 12px #fff) drop-shadow(0 0 25px #a569bd);
+}
+
+/* --- 回合制妖獸對決舞台 --- */
+.combat-arena {
+    background: linear-gradient(180deg, #16161b 0%, #23191d 100%);
+    border: 1px solid #5e2c36;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 0 15px rgba(231, 76, 60, 0.2);
+}
+
+.combat-status {
+    text-align: center;
+    font-size: 12px;
+    color: #f3c64f;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.combat-stage {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 10px;
+}
+
+.fighter {
+    width: 38%;
+    text-align: center;
+}
+
+.fighter-icon {
+    font-size: 28px;
+    margin-bottom: 4px;
+    transition: transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+/* 攻擊衝撞動畫 */
+.fighter-icon.lunge-right {
+    transform: translateX(35px) scale(1.2);
+}
+.fighter-icon.lunge-left {
+    transform: translateX(-35px) scale(1.2);
+}
+
+.fighter-name {
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: #e0dcd3;
+}
+
+.mini-hp-track {
+    width: 100%;
+    height: 7px;
+    background: #2b2b33;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.mini-hp-fill {
+    height: 100%;
+    transition: width 0.18s ease-out;
+}
+.p-hp { background: #2ecc71; }
+.m-hp { background: #e74c3c; }
+
+.mini-hp-text {
+    font-size: 11px;
+    color: #9e9ea8;
+    margin-top: 2px;
+}
+
+.vs-badge {
+    font-weight: bold;
+    font-size: 16px;
+    color: #e74c3c;
+    text-shadow: 0 0 8px rgba(231, 76, 60, 0.6);
+}
